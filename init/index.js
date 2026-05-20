@@ -1,21 +1,38 @@
-const Listing = require("../models/listing.js")
+if(process.env.NODE_ENV != "production"){
+    require('dotenv').config({ path: '../.env' });
+}
+
+const Listing = require("../models/listing.js");
 const initdata = require("./data.js");
 const mongoose = require("mongoose");
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/stayverse"
-async function main(){
-    await mongoose.connect(MONGO_URL);
-}
-main().then(()=>{
-    console.log("MongoDB connection is successfull....")
-}).catch(err=>{
-    console.log(err);
-})
+const dbUrl = process.env.ATLASDB_URL;
 
-const initDB=async()=>{
-    await Listing.deleteMany({});
-    initdata.data = initdata.data.map((obj)=>({...obj,owner:'6a04ba778bad1419f518c110'}));
-    await Listing.insertMany(initdata.data)
-    console.log("data was intialized...");
+async function main(){
+    await mongoose.connect(dbUrl);
 }
-initDB();
+
+const initDB = async () => {
+    await Listing.deleteMany({});
+
+    initdata.data = initdata.data.map((obj)=>({
+        ...obj,
+        owner:'6a0db1af77adc710c82e59ec'
+    }));
+
+    await Listing.insertMany(initdata.data);
+
+    console.log("data was initialized...");
+};
+
+main()
+.then(async ()=>{
+    console.log("MongoDB connection is successful....");
+
+    await initDB();
+
+    mongoose.connection.close();
+})
+.catch((err)=>{
+    console.log(err);
+});
