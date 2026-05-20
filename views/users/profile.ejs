@@ -1,0 +1,46 @@
+<% layout('/layouts/boilerplate') -%>
+
+<div class="profile-page py-5">
+  <div class="row">
+    <div class="col-12">
+      <h1 class="mb-4">Profile</h1>
+      <div class="card profile-card mb-4 shadow-sm">
+        <div class="card-body">
+          <h4 class="card-title">Name: <%= user.username %></h4>
+          <p class="card-text mb-1"><strong>Email:</strong> <%= user.email %></p>
+          <p class="card-text mb-1"><strong>Username:</strong> <%= user.username %></p>
+          <p class="card-text mb-0"><strong>Total posts:</strong> <%= listings.length %></p>
+        </div>
+      </div>
+
+      <h3 class="mb-3">Your listings</h3>
+      <% if (listings.length === 0) { %>
+        <div class="alert alert-secondary">You have not listed any stays yet.</div>
+      <% } else { %>
+      <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-3">
+        <% listings.forEach(listing => { %>
+          <div class="col">
+            <a href="/listings/<%= listing._id %>" class="listing-link">
+              <div class="card listing-card h-100">
+                <img src="<%= listing.image.url %>" class="card-img-top" alt="listing image" style="height: 18rem; width: 100%;">
+                <div class="card-img-overlay"></div>
+                <div class="card-body">
+                  <p class="card-text">
+                    <b><%= listing.title %></b><br>
+                    <% if (listing.location) { %>
+                      <span><%= listing.location %></span><br>
+                    <% } %>
+                    <% if (listing.price != null) { %>
+                      <span>&#8377; <%= listing.price.toLocaleString("en-IN") %>/Night</span>
+                    <% } %>
+                  </p>
+                </div>
+              </div>
+            </a>
+          </div>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</div>
