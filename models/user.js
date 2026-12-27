@@ -1,16 +1,8 @@
-const { required } = require("joi");
 const mongoose = require("mongoose");
-const Schema = mongoose.Schema;
-const passportLocalMongoose = require("passport-local-mongoose").default;
-
-
-const userSchema= new Schema({
-    email:{
-        type: String,
-        required:true,
-    }
-})
-
-userSchema.plugin(passportLocalMongoose);
-
-module.exports = mongoose.model("User",userSchema);
+const schema = new mongoose.Schema({
+  email: { type: String, required: true },
+  role: { type: String, enum: ["admin", "user"], default: "user" },
+  saved: [mongoose.Schema.Types.ObjectId],
+});
+schema.plugin(require("passport-local-mongoose").default);
+module.exports = mongoose.model("User", schema);
