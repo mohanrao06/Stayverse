@@ -18,7 +18,7 @@ const demo = process.argv.includes("--demo");
 function check(ok, message, status = 400) {
   if (!ok) throw Object.assign(new Error(message), { status });
 }
-async function start() {
+async function databaseApp() {
   const app = express();
   let uri = process.env.ATLASDB_URL;
   if (demo) uri = "mongodb://127.0.0.1:27017/stayverse_local_demo";
@@ -61,8 +61,6 @@ async function start() {
       process.env.ADMIN_PASSWORD,
       "admin",
     );
-  app.use(express.static(require("path").join(__dirname, "dist")));
-  app.get("/listings", (req, res) => res.redirect("/"));
   app.use(
     "/api",
     express.json(),
@@ -214,6 +212,46 @@ async function start() {
     res
       .status(err.status || 500)
       .json({ error: err.status ? err.message : "Unable to complete request" });
+  });
+  return app;
+}
+async function start() {
+  const app = express();
+  let backend,
+    connecting,
+    retryAt = 0;
+  async function connect() {
+    try {
+      backend = await databaseApp();
+    } catch (err) {
+      if (!process.env.RENDER) throw err;
+      console.error("Database unavailable", err.name, err.code);
+      retryAt = Date.now() + 60000;
+    } finally {
+      connecting = null;
+    }
+  }
+  await connect();
+  app.use(express.static(require("path").join(__dirname, "dist")));
+  app.get("/listings", (req, res) => res.redirect("/"));
+  app.use((req, res, next) => {
+    if (backend && mongoose.connection.readyState === 1)
+      return backend(req, res, next);
+    if (!backend && !connecting && Date.now() >= retryAt)
+      connecting = connect();
+    res.set("Cache-Control", "no-store");
+    if (req.method === "GET" && req.path === "/api/state")
+      return res.json({
+        offline: true,
+        rooms,
+        genders,
+        amenities,
+        bookings: [],
+        stays: samples.map((s, i) => ({ ...s, _id: "sample-" + i })),
+      });
+    res
+      .status(503)
+      .json({ error: "Database unavailable. Please try again later." });
   });
   return app.listen(
     process.env.PORT || 8080,

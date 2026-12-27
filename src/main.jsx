@@ -93,7 +93,7 @@ function App() {
   function show(m, s = item) {
     warn("");
     select(s);
-    open(m);
+    open(data.offline && ["Login", "Sign up"].includes(m) ? "Offline" : m);
   }
   function navigate(p) {
     if (p !== "Explore" && !user) return show("Login", {});
@@ -188,6 +188,15 @@ function App() {
   const photo = (s) => <img src={"/rooms/" + s.photo + ".jpg"} alt={s.title} />;
   return (
     <>
+      {data.offline && (
+        <div
+          role="status"
+          style={{ textAlign: "center", padding: 10, background: "#fff3d8" }}
+        >
+          Sample listings · Sign-in and bookings are temporarily unavailable.{" "}
+          <a href="/">Retry</a>
+        </div>
+      )}
       <header>
         <div className="wrap bar">
           <button className="logo" onClick={() => navigate("Explore")}>
@@ -468,6 +477,15 @@ function App() {
       </main>
       {modal && (
         <Modal close={() => show("")}>
+          {modal === "Offline" && (
+            <>
+              <h2>Accounts temporarily unavailable</h2>
+              <p>
+                You can still explore sample stays. Please try again later to
+                sign in, save or book a room.
+              </p>
+            </>
+          )}
           {auth && (
             <form
               onSubmit={(e) => {
